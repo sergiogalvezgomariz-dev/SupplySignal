@@ -137,7 +137,16 @@ function requireAuth(req, res, next) {
 app.use(requireAuth);
 
 // ── Archivos estáticos (solo tras autenticación) ──────────────────────────
-// No-cache para HTML, para que el browser siempre cargue la versión más reciente
+// index.html: ruta explícita para garantizar que Vercel sirve siempre la versión desplegada
+const INDEX_HTML = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+app.get("/", (req, res) => {
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.send(INDEX_HTML);
+});
+
+// Resto de archivos estáticos (PDFs, imágenes, etc.)
 app.use(express.static(path.join(__dirname, "public"), {
   setHeaders(res, filePath) {
     if (filePath.endsWith(".html")) {
