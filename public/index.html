@@ -122,6 +122,8 @@ nav {
   display: flex;
   align-items: stretch;
   gap: 0;
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -132,11 +134,11 @@ nav button {
   border-bottom: 3px solid transparent;
   color: var(--gray-600);
   font-family: var(--f-sans);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
-  letter-spacing: .8px;
+  letter-spacing: .6px;
   text-transform: uppercase;
-  padding: 0 13px;
+  padding: 0 11px;
   cursor: pointer;
   transition: color .15s, border-color .15s;
   white-space: nowrap;
@@ -986,9 +988,9 @@ footer {
     </div>
 
     <nav>
-      <button class="activa" onclick="cambiarPestana('about', this)">Who We Are</button>
-      <button onclick="cambiarPestana('senales', this)">Active Signal</button>
-      <button onclick="cambiarPestana('correlaciones', this)">Corr. Monitor</button>
+      <button class="activa" onclick="cambiarPestana('about', this)">About</button>
+      <button onclick="cambiarPestana('senales', this)">Signals</button>
+      <button onclick="cambiarPestana('correlaciones', this)">Correlations</button>
       <button onclick="cambiarPestana('charts', this)">Pairs</button>
       <button onclick="cambiarPestana('newcharts', this)">Performance</button>
       <button onclick="cambiarPestana('bot', this)" style="display:none">Execution</button>
