@@ -100,6 +100,16 @@ if(p.get('err')){const e=document.getElementById('err');e.textContent='Incorrect
 </body>
 </html>`;
 
+// Diagnóstico público — sin auth
+app.get("/api/version", (req, res) => {
+  try {
+    const html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+    res.json({ hasTradeLog: html.includes("Trade Log"), indexSize: html.length, dirname: __dirname });
+  } catch(e) {
+    res.json({ error: e.message, dirname: __dirname });
+  }
+});
+
 app.get("/login", (req, res) => {
   if (req.session.auth) return res.redirect("/");
   res.send(LOGIN_HTML);
