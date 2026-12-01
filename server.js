@@ -100,14 +100,17 @@ if(p.get('err')){const e=document.getElementById('err');e.textContent='Incorrect
 </body>
 </html>`;
 
-// Diagnóstico público — sin auth
-app.get("/api/version", (req, res) => {
+// Diagnóstico público (sin auth) — eliminar después de verificar
+app.get("/ping", (req, res) => {
+  let info = { ok: true, dirname: __dirname };
   try {
     const html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
-    res.json({ hasTradeLog: html.includes("Trade Log"), indexSize: html.length, dirname: __dirname });
+    info.indexSize  = html.length;
+    info.hasTradeLog = html.includes("Trade Log");
   } catch(e) {
-    res.json({ error: e.message, dirname: __dirname });
+    info.readError = e.message;
   }
+  res.json(info);
 });
 
 app.get("/login", (req, res) => {
@@ -147,27 +150,6 @@ function requireAuth(req, res, next) {
 app.use(requireAuth);
 
 // ── Archivos estáticos (solo tras autenticación) ──────────────────────────
-// index.html: ruta explícita para garantizar que Vercel sirve siempre la versión desplegada
-const INDEX_HTML = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
-const INDEX_HAS_TRADELOG = INDEX_HTML.includes("Trade Log");
-
-// Diagnóstico temporal — eliminar después
-app.get("/api/version", (req, res) => {
-  res.json({
-    hasTradeLog: INDEX_HAS_TRADELOG,
-    indexSize: INDEX_HTML.length,
-    navSnippet: INDEX_HTML.slice(INDEX_HTML.indexOf("<nav>"), INDEX_HTML.indexOf("</nav>") + 6),
-  });
-});
-
-app.get("/", (req, res) => {
-  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-  res.setHeader("Pragma", "no-cache");
-  res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.send(INDEX_HTML);
-});
-
-// Resto de archivos estáticos (PDFs, imágenes, etc.)
 app.use(express.static(path.join(__dirname, "public"), {
   setHeaders(res, filePath) {
     if (filePath.endsWith(".html")) {
